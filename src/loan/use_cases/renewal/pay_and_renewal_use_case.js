@@ -1,6 +1,8 @@
 const { payAndRenewalRepository } = require("../../repositories")
+const { createEventNotificationUseCaseExecute, closeQuotaRemindersUseCaseExecute } = require("../../../notification/use_cases");
+const { notificationTypeCodes } = require("../../../utils/core/default_values");
 
-const payAndRenewalUseCaseExecute = ({
+const payAndRenewalUseCaseExecute = async ({
     idLoanToRenew,
 
     idOfQuota,
@@ -17,7 +19,8 @@ const payAndRenewalUseCaseExecute = ({
     observation,
     idStateLoan,
     evidence,
-}) => payAndRenewalRepository({
+}) => {
+    const result = await payAndRenewalRepository({
     idLoanToRenew,
 
     idOfQuota,
@@ -35,5 +38,16 @@ const payAndRenewalUseCaseExecute = ({
     idStateLoan,
     evidence,
 })
+
+    if (result && result.quota) {
+        await closeQuotaRemindersUseCaseExecute({ idQuota: result.quota.id })
+    }
+
+    if (result && result.loan) {
+        await createEventNotificationUseCaseExecute({ code: notificationTypeCodes.LOAN_RENEWED, idLoan: result.loan.id })
+    }
+
+    return result
+}
 
 module.exports = payAndRenewalUseCaseExecute
