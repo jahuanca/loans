@@ -18,6 +18,8 @@ const CapitalMovements = require('../../loan/db/capital_movements_model');
 const PaymentProvider = require('./models/payment_provider_model');
 const CustomerPaymentAccount = require('../../customer/db/customer_payment_account_model');
 const CustomerAddress = require('../../customer/db/customer_address_model');
+const NotificationType = require('../../notification/db/notification_type_model');
+const Notification = require('../../notification/db/notification_model');
 
 /**
  * @type {Object.<string, typeof Model>}
@@ -41,6 +43,8 @@ const db = {};
   PaymentProvider,
   CustomerPaymentAccount,
   CustomerAddress,
+  NotificationType,
+  Notification,
 ].forEach(model => {
     db[model.options.modelName ?? model.name] = model;
   });

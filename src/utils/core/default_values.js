@@ -154,6 +154,10 @@ const defaultActions = Object.freeze({
     LOAN_CREATE: 'LOAN.create',
     LOAN_UPDATE: 'LOAN.update',
     LOAN_DELETE: 'LOAN.delete',
+
+    NOTIFICATION_GET_ALL: 'NOTIFICATION.get',
+    NOTIFICATION_UPDATE: 'NOTIFICATION.update',
+    NOTIFICATION_GENERATE: 'NOTIFICATION.generate',
 })
 
 const nameOfModelsAI = Object.freeze({
@@ -172,7 +176,32 @@ const customerAddressTypes = Object.freeze({
     OTHER: 'OTHER',
 })
 
+const notificationTypeCodes = Object.freeze({
+    LOAN_CREATED: 'LOAN_CREATED',
+    LOAN_RENEWED: 'LOAN_RENEWED',
+    QUOTA_PAID: 'QUOTA_PAID',
+    QUOTA_DUE_TOMORROW: 'QUOTA_DUE_TOMORROW',
+    QUOTA_DUE_TODAY: 'QUOTA_DUE_TODAY',
+    QUOTA_OVERDUE: 'QUOTA_OVERDUE',
+})
+
+const idNotificationStates = Object.freeze({
+    PENDING: 1,
+    SENT: 2,
+})
+
+const notificationChannels = Object.freeze({
+    WHATSAPP: 'WHATSAPP',
+    SMS: 'SMS',
+})
+
+const NOTIFICATION_OVERDUE_MAX_DAYS = 30
+
 module.exports = {
+    notificationTypeCodes,
+    idNotificationStates,
+    notificationChannels,
+    NOTIFICATION_OVERDUE_MAX_DAYS,
     customerAddressTypes,
     paymentProviderCategories,
     defaultActions,
