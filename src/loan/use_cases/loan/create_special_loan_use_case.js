@@ -1,6 +1,8 @@
 const { createSpecialLoanRepository } = require("./../../repositories");
+const { createEventNotificationUseCaseExecute } = require("../../../notification/use_cases");
+const { notificationTypeCodes } = require("../../../utils/core/default_values");
 
-const createSpecialLoanUseCaseExecute = ({
+const createSpecialLoanUseCaseExecute = async ({
     idCustomer,
     idUser,
     idPaymentFrequency,
@@ -14,7 +16,8 @@ const createSpecialLoanUseCaseExecute = ({
     evidence,
     numberOfInstallments,
     daysBetweenInstallments,
-})=> createSpecialLoanRepository({
+}) => {
+    const result = await createSpecialLoanRepository({
     idCustomer,
     idUser,
     idPaymentFrequency,
@@ -29,5 +32,12 @@ const createSpecialLoanUseCaseExecute = ({
     numberOfInstallments,
     daysBetweenInstallments,
 })
+
+    if (result) {
+        await createEventNotificationUseCaseExecute({ code: notificationTypeCodes.LOAN_CREATED, idLoan: result.id })
+    }
+
+    return result
+}
 
 module.exports = createSpecialLoanUseCaseExecute
