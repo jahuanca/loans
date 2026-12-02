@@ -9,7 +9,7 @@ const TypeUser = require("../../user/db/type_user_model");
 const User = require("../../user/db/user_model");
 const Activity_Log = require("../../utils/db/models/activity_log_model");
 const {
-    defaultUsers,
+    getDefaultUsers,
     defaultCustomers,
     defaultPaymentFrequency,
     defaultPaymentMethod,
@@ -42,7 +42,7 @@ const syncUser = async () => {
         .then(async () => {
             const size = await User.count()
             if (size > 0) return
-            await User.bulkCreate(defaultUsers)
+            await User.bulkCreate(getDefaultUsers())
         })
     User.associate()
 }

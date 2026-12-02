@@ -1,5 +1,7 @@
 'use_strict'
 
+const { ErrorServer } = require('./error/errors')
+
 const defaultTypeUsers = [
     {
         name: 'Super-Admin',
@@ -11,16 +13,30 @@ const defaultTypeUsers = [
     }
 ]
 
-const defaultUsers = [
-    {
-        name: 'José Antonio',
-        lastName: 'Huanca Ancajima',
-        email: 'huancaancajima@gmail.com',
-        password: '123456',
-        phoneNumber: '989743471',
-        idTypeUser: 1,
-    }
+// Datos del usuario semilla: se leen de .env (LL-6). Nunca escribirlos aquí.
+const requiredDefaultUserEnv = [
+    'defaultUserEmail',
+    'defaultUserPassword',
+    'defaultUserPhone',
 ]
+
+const getDefaultUsers = () => {
+    const missing = requiredDefaultUserEnv.filter((key) => !process.env[key])
+    if (missing.length > 0) {
+        throw new ErrorServer(500, `Faltan variables de entorno para el usuario por defecto: ${missing.join(', ')}`)
+    }
+    const { defaultUserEmail, defaultUserPassword, defaultUserPhone } = process.env
+    return [
+        {
+            name: 'José Antonio',
+            lastName: 'Huanca Ancajima',
+            email: defaultUserEmail,
+            password: defaultUserPassword,
+            phoneNumber: defaultUserPhone,
+            idTypeUser: 1,
+        }
+    ]
+}
 
 const defaultCustomers = [
     {
@@ -209,7 +225,7 @@ module.exports = {
     defaultTypesDocument,
     defaultPaymentFrequency,
     defaultPaymentMethod,
-    defaultUsers,
+    getDefaultUsers,
     defaultCustomers,
     typeOperationLog,
     operationsOfLog,
