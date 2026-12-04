@@ -1,7 +1,7 @@
 const CapitalMovements = require("../../db/capital_movements_model");
 const Quota = require("./../../../quota/db/quota_model");
 const { operationsOfLog, typeMovements } = require("./../../../utils/core/default_values");
-const { addDays } = require("./../../../utils/core/helpers");
+const { addDaysToDateOnly } = require("./../../../utils/core/helpers");
 const { sequelize } = require("./../../../utils/db/connection");
 const Loan = require("./../../db/loan_model");
 
@@ -35,6 +35,7 @@ const createSpecialLoanRepository = async ({
                 idStateLoan: 1,
                 evidence: 'ruta desconocida',
                 descriptionOperation: operationsOfLog.CREATE_SPECIAL_LOAN,
+                idUserOfOperation: idUser,
                 idUser: idUser,
 
                 numberOfInstallments: numberOfInstallments,
@@ -93,7 +94,7 @@ const createQuotas = async ({
             idLoan,
             ganancy: (allAmount - amount) / numberOfInstallments,
             amount: allAmount / numberOfInstallments,
-            dateToPay: addDays(startDate, daysBetweenInstallments * (i + 1)),
+            dateToPay: addDaysToDateOnly(startDate, daysBetweenInstallments * (i + 1)),
             idStateQuota: 1,
             isLast: isLast,
         }, { transaction: t })

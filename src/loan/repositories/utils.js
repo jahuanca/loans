@@ -1,7 +1,7 @@
 const { Op } = require("sequelize")
 const Quota = require("../../quota/db/quota_model")
 const { operationsOfLog, idQuotaStates, idLoanStates, typeRenewal, typeMovements } = require("../../utils/core/default_values")
-const { addDays } = require("../../utils/core/helpers")
+const { addDaysToDateOnly } = require("../../utils/core/helpers")
 const PaymentFrequency = require("../../utils/db/models/payment_frequency_model")
 const Loan = require("../db/loan_model")
 const Renewal = require("../db/renewal_model")
@@ -165,7 +165,7 @@ const _createQuotas = async ({
             idLoan,
             ganancy: (allAmount - amount) / monthlyInstallments,
             amount: allAmount / monthlyInstallments,
-            dateToPay: addDays(startDate, daysInstallment * (i + 1)),
+            dateToPay: addDaysToDateOnly(startDate, daysInstallment * (i + 1)),
             idStateQuota: 1,
             isLast: isLast,
         }
@@ -244,7 +244,7 @@ const _createQuotasSpecial = async ({
             idLoan,
             ganancy: (allAmount - amount) / numberOfInstallments,
             amount: allAmount / numberOfInstallments,
-            dateToPay: addDays(startDate, daysBetweenInstallments * (i + 1)),
+            dateToPay: addDaysToDateOnly(startDate, daysBetweenInstallments * (i + 1)),
             idStateQuota: 1,
             isLast: isLast,
         }
