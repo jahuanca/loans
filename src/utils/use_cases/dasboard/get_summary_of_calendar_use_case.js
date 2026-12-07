@@ -1,5 +1,7 @@
 const { getSummaryOfCalendarRepository } = require("../../repositories/dashboard");
 
-const getSummaryOfCalendarUseCaseExecute = () => getSummaryOfCalendarRepository()
+const getSummaryOfCalendarUseCaseExecute = ({ idAssignedRecoveryAgent } = {}) => getSummaryOfCalendarRepository({
+    idAssignedRecoveryAgent,
+})
 
 module.exports = getSummaryOfCalendarUseCaseExecute

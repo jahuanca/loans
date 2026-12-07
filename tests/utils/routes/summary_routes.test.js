@@ -103,3 +103,65 @@ describe('GET /utils/quotasOfDate', () => {
         expect(res.status).toBe(500)
     })
 })
+
+describe('GET /utils/summary-of-calendar', () => {
+    let app
+    const summary = { overduePayments: 4, paymentsOfToday: 9 }
+
+    beforeAll(() => { app = buildApp() })
+    beforeEach(() => {
+        jest.clearAllMocks()
+        jest.spyOn(console, 'log').mockImplementation(() => {})
+        repositories.getSummaryOfCalendarRepository.mockResolvedValue(summary)
+    })
+    afterEach(() => jest.restoreAllMocks())
+
+    test('Sin agente, responde igual que antes e idAssignedRecoveryAgent undefined', async () => {
+        const res = await request(app).get('/utils/summary-of-calendar')
+
+        expect(res.status).toBe(200)
+        expect(res.body).toEqual(summary)
+        expect(repositories.getSummaryOfCalendarRepository).toHaveBeenCalledWith({ idAssignedRecoveryAgent: undefined })
+    })
+
+    test('Con agente valido, llega convertido a numero al repositorio', async () => {
+        const res = await request(app).get('/utils/summary-of-calendar?idAssignedRecoveryAgent=3')
+
+        expect(res.status).toBe(200)
+        expect(repositories.getSummaryOfCalendarRepository).toHaveBeenCalledWith({ idAssignedRecoveryAgent: 3 })
+    })
+
+    test('Agente vacio se trata como si no llegara', async () => {
+        const res = await request(app).get('/utils/summary-of-calendar?idAssignedRecoveryAgent=')
+
+        expect(res.status).toBe(200)
+        expect(repositories.getSummaryOfCalendarRepository).toHaveBeenCalledWith({ idAssignedRecoveryAgent: undefined })
+    })
+
+    test.each([
+        ['texto', 'abc'],
+        ['varios ids', '3,5'],
+        ['cero', '0'],
+        ['negativo', '-2'],
+    ])('Agente invalido (%s) responde 400 y no consulta la base', async (_, value) => {
+        const res = await request(app).get(`/utils/summary-of-calendar?idAssignedRecoveryAgent=${value}`)
+
+        expect(res.status).toBe(400)
+        expect(repositories.getSummaryOfCalendarRepository).not.toHaveBeenCalled()
+    })
+
+    test('Agente repetido responde 400', async () => {
+        const res = await request(app).get('/utils/summary-of-calendar?idAssignedRecoveryAgent=3&idAssignedRecoveryAgent=5')
+
+        expect(res.status).toBe(400)
+        expect(repositories.getSummaryOfCalendarRepository).not.toHaveBeenCalled()
+    })
+
+    test('Si falla la base responde 500', async () => {
+        repositories.getSummaryOfCalendarRepository.mockRejectedValue(new Error('db caida'))
+
+        const res = await request(app).get('/utils/summary-of-calendar?idAssignedRecoveryAgent=3')
+
+        expect(res.status).toBe(500)
+    })
+})
