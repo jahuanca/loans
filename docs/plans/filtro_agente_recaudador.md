@@ -1,6 +1,6 @@
 # Plan: filtro por agente recaudador
 
-**Estado:** en curso — subtareas 1 y 2 mergeadas, subtarea 3 (LL-15) en PR
+**Estado:** en curso — subtareas 1 a 4 mergeadas, subtarea 5 (LL-17) en PR
 
 HU completa (alcance, reglas, criterios): doc "HU: Filtrar cuotas y préstamos por agente recaudador" en el proyecto.
 
@@ -20,9 +20,9 @@ Query param opcional `idAssignedRecoveryAgent` en `GET /utils/summary-of-dashboa
 | --- | --- | --- |
 | 1 | Validador de query compartido (`utils/validations/query_validation.js` + `recovery_agent_query_validation.js`) — LL-13 | mergeado |
 | 2 | `GET /loan` (incluye saltar caché `LOANS_KEY` con el filtro) — LL-14 | mergeado |
-| 3 | `GET /utils/quotasOfDate` — LL-15 | PR abierto |
-| 4 | `GET /utils/summary-of-calendar` | pendiente |
-| 5 | `GET /utils/summary-of-dashboard` (6 métricas) | pendiente |
+| 3 | `GET /utils/quotasOfDate` — LL-15 | mergeado |
+| 4 | `GET /utils/summary-of-calendar` — LL-16 | mergeado |
+| 5 | `GET /utils/summary-of-dashboard` (6 métricas) — LL-17 | PR abierto |
 
 ## Cómo usar el validador (subtareas 2–5)
 - En la ruta: `router.get('/x', recoveryAgentQueryValidation, controller)`.
