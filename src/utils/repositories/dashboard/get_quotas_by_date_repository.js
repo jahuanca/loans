@@ -6,6 +6,7 @@ const getQuotasByDateRepository = ({
     idStateQuota,
     fromDate,
     untilDate,
+    idAssignedRecoveryAgent,
 }) => {
 
     const where = {}
@@ -27,13 +28,23 @@ const getQuotasByDateRepository = ({
         where.idStateQuota = idStateQuota
     }
 
+    const customerInclude = { model: models.Customer, attributes: [] }
+    const loanInclude = { model: models.Loan, include: [customerInclude], attributes: [] }
+
+    // Filtro opcional por el agente asignado HOY al cliente del prestamo.
+    // Sin el parametro el include queda igual que antes (misma respuesta que PROD).
+    // required en Loan evita que Sequelize arme un LEFT JOIN externo que
+    // devolveria cuotas de otros agentes con Loan en null.
+    if (idAssignedRecoveryAgent) {
+        customerInclude.where = { idAssignedRecoveryAgent }
+        loanInclude.required = true
+    }
+
     return Quota.findAll({
         raw: true,
         nest: true,
         where: where,
-        include: [
-            { model: models.Loan, include: [{ model: models.Customer, attributes: [] }], attributes: [] }
-        ],
+        include: [loanInclude],
         attributes: [
             'id',
             'name',

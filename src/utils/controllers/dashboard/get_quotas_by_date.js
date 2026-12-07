@@ -6,11 +6,13 @@ const getQuotasByDateController = async (req, res, next) => {
         idStateQuota,
         fromDate,
         untilDate,
-    } = req.query
+        idAssignedRecoveryAgent,
+    } = req.valueQuery
     const [err, quotas] = await getPromise(getQuotasByDateUseCaseExecute({
         idStateQuota,
         fromDate,
         untilDate,
+        idAssignedRecoveryAgent,
     }))
     if (err) {
         return next(err)

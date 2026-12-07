@@ -10,11 +10,12 @@ const {
     getInjectionsController,
     getCustomersWithoutLoanController,
 } = require('../controllers/dashboard')
+const { recoveryAgentQueryValidation } = require('../validations/recovery_agent_query_validation')
 
 
 summaryRoutes.get('/summary-of-dashboard', getSummaryOfDashboardController)
 summaryRoutes.get('/summary-of-calendar', getSummaryOfCalendarController)
-summaryRoutes.get('/quotasOfDate', getQuotasByDateController)
+summaryRoutes.get('/quotasOfDate', recoveryAgentQueryValidation, getQuotasByDateController)
 summaryRoutes.get('/summary-months', getSummaryMonthsController)
 summaryRoutes.get('/injections', getInjectionsController)
 summaryRoutes.get('/customers-without-loan', getCustomersWithoutLoanController)
