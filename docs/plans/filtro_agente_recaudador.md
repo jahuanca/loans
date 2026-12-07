@@ -1,6 +1,6 @@
 # Plan: filtro por agente recaudador
 
-**Estado:** en curso — subtarea 1 (LL-13) en PR
+**Estado:** en curso — subtareas 1 y 2 mergeadas, subtarea 3 (LL-15) en PR
 
 HU completa (alcance, reglas, criterios): doc "HU: Filtrar cuotas y préstamos por agente recaudador" en el proyecto.
 
@@ -18,9 +18,9 @@ Query param opcional `idAssignedRecoveryAgent` en `GET /utils/summary-of-dashboa
 ## Subtareas
 | # | Subtarea | Estado |
 | --- | --- | --- |
-| 1 | Validador de query compartido (`utils/validations/query_validation.js` + `recovery_agent_query_validation.js`) — LL-13 | PR abierto |
-| 2 | `GET /loan` (incluye saltar caché `LOANS_KEY` con el filtro) — LL-14 | en curso |
-| 3 | `GET /utils/quotasOfDate` | pendiente |
+| 1 | Validador de query compartido (`utils/validations/query_validation.js` + `recovery_agent_query_validation.js`) — LL-13 | mergeado |
+| 2 | `GET /loan` (incluye saltar caché `LOANS_KEY` con el filtro) — LL-14 | mergeado |
+| 3 | `GET /utils/quotasOfDate` — LL-15 | PR abierto |
 | 4 | `GET /utils/summary-of-calendar` | pendiente |
 | 5 | `GET /utils/summary-of-dashboard` (6 métricas) | pendiente |
 
