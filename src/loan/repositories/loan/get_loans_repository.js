@@ -11,6 +11,7 @@ const Customer = require("../../../customer/db/customer_model");
 const getLoansRepository = async ({
     idCustomer,
     idStateLoan,
+    idAssignedRecoveryAgent,
 }) => {
     let where = {}
     if (idStateLoan != null) where.idStateLoan = idStateLoan
@@ -18,18 +19,26 @@ const getLoansRepository = async ({
 
     const valuesSaved = localNodeCache.get(LOANS_KEY)
 
-    if (!valuesSaved || idCustomer) {
-        return await _getInDB(where)
+    // Con filtro (cliente o agente) siempre se consulta la BD: la cache
+    // LOANS_KEY es solo para el listado completo.
+    if (!valuesSaved || idCustomer || idAssignedRecoveryAgent != null) {
+        return await _getInDB(where, idAssignedRecoveryAgent)
     }
     return valuesSaved
 }
 
-const _getInDB = async (where) => {
+// Filtra por el agente asignado HOY al cliente (Customer.idAssignedRecoveryAgent).
+// El where dentro del include hace INNER JOIN; sin el filtro el include queda igual que antes.
+const _customerInclude = (idAssignedRecoveryAgent) => (idAssignedRecoveryAgent != null)
+    ? { model: models.Customer, where: { idAssignedRecoveryAgent } }
+    : { model: models.Customer }
+
+const _getInDB = async (where, idAssignedRecoveryAgent) => {
     const loans = await models.Loan.findAll({
         include: [
             { model: models.PaymentFrequency },
             { model: models.PaymentMethod },
-            { model: models.Customer },
+            _customerInclude(idAssignedRecoveryAgent),
         ],
         order: [['startDate', 'DESC']],
         where: where,
