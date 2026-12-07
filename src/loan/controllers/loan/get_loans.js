@@ -8,9 +8,12 @@ const getLoansController = async (req, res, next)=> {
         idCustomer,
         idStateLoan,
     } = req.query
+    // Ya validado por recoveryAgentQueryValidation: numero o undefined.
+    const { idAssignedRecoveryAgent } = req.valueQuery || {}
     const [err, loans] = await getPromise(getLoansUseCaseExecute({
         idCustomer,
         idStateLoan,
+        idAssignedRecoveryAgent,
     }))
     if (err) {
         return next(err)

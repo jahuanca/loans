@@ -8,10 +8,11 @@ const {
     deleteLoanController,
     getLoanController,
 } = require("../controllers");
+const { recoveryAgentQueryValidation } = require("../../utils/validations/recovery_agent_query_validation");
 
 const loanRoutes = Router()
 
-loanRoutes.get('/', getLoansController)
+loanRoutes.get('/', recoveryAgentQueryValidation, getLoansController)
 loanRoutes.get('/id/:id', getLoanController)
 loanRoutes.post('/validate', validateLoanController)
 loanRoutes.post('/create', createLoanController)
