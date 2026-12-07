@@ -13,7 +13,7 @@ const {
 const { recoveryAgentQueryValidation } = require('../validations/recovery_agent_query_validation')
 
 
-summaryRoutes.get('/summary-of-dashboard', getSummaryOfDashboardController)
+summaryRoutes.get('/summary-of-dashboard', recoveryAgentQueryValidation, getSummaryOfDashboardController)
 summaryRoutes.get('/summary-of-calendar', recoveryAgentQueryValidation, getSummaryOfCalendarController)
 summaryRoutes.get('/quotasOfDate', recoveryAgentQueryValidation, getQuotasByDateController)
 summaryRoutes.get('/summary-months', getSummaryMonthsController)

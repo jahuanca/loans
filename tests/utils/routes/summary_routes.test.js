@@ -165,3 +165,58 @@ describe('GET /utils/summary-of-calendar', () => {
         expect(res.status).toBe(500)
     })
 })
+
+describe('GET /utils/summary-of-dashboard', () => {
+    let app
+    const summary = { amounts: '10.00', ganancy: '2.00', loans: '1', renovar: '0', injection: 0, cesaron: 0 }
+
+    beforeAll(() => { app = buildApp() })
+    beforeEach(() => {
+        jest.clearAllMocks()
+        jest.spyOn(console, 'log').mockImplementation(() => {})
+        repositories.getSummaryOfDashboardRepository.mockResolvedValue(summary)
+    })
+    afterEach(() => jest.restoreAllMocks())
+
+    test('Sin agente, responde el resumen e idAssignedRecoveryAgent llega undefined', async () => {
+        const res = await request(app).get('/utils/summary-of-dashboard')
+
+        expect(res.status).toBe(200)
+        expect(res.body).toEqual(summary)
+        expect(repositories.getSummaryOfDashboardRepository).toHaveBeenCalledWith({ idAssignedRecoveryAgent: undefined })
+    })
+
+    test('Con agente valido, llega convertido a numero al repositorio', async () => {
+        const res = await request(app).get('/utils/summary-of-dashboard?idAssignedRecoveryAgent=3')
+
+        expect(res.status).toBe(200)
+        expect(repositories.getSummaryOfDashboardRepository).toHaveBeenCalledWith({ idAssignedRecoveryAgent: 3 })
+    })
+
+    test('Agente vacio se trata como si no llegara', async () => {
+        const res = await request(app).get('/utils/summary-of-dashboard?idAssignedRecoveryAgent=')
+
+        expect(res.status).toBe(200)
+        expect(repositories.getSummaryOfDashboardRepository).toHaveBeenCalledWith({ idAssignedRecoveryAgent: undefined })
+    })
+
+    test.each([
+        ['texto', 'idAssignedRecoveryAgent=abc'],
+        ['varios ids', 'idAssignedRecoveryAgent=3,5'],
+        ['cero', 'idAssignedRecoveryAgent=0'],
+        ['repetido', 'idAssignedRecoveryAgent=3&idAssignedRecoveryAgent=5'],
+    ])('Agente invalido (%s) responde 400 y no consulta la base', async (_, query) => {
+        const res = await request(app).get(`/utils/summary-of-dashboard?${query}`)
+
+        expect(res.status).toBe(400)
+        expect(repositories.getSummaryOfDashboardRepository).not.toHaveBeenCalled()
+    })
+
+    test('Si falla la base responde 500', async () => {
+        repositories.getSummaryOfDashboardRepository.mockRejectedValue(new Error('db caida'))
+
+        const res = await request(app).get('/utils/summary-of-dashboard?idAssignedRecoveryAgent=3')
+
+        expect(res.status).toBe(500)
+    })
+})

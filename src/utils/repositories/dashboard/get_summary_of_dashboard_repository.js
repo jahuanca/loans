@@ -7,15 +7,18 @@ const { Sequelize, Op } = require("sequelize")
 const { col, fn } = sequelize
 const Renewal = require("../../../loan/db/renewal_model")
 const { initialDayOfMonth, finalDayOfMonth } = require("../../core/helpers")
+const { models } = require("../../db/index")
 
-const getSummaryOfDashboardRepository = async () => {
+// Filtro opcional por el agente asignado HOY al cliente (Loan.idCustomer -> Customer).
+// Sin idAssignedRecoveryAgent cada consulta queda igual que antes (misma respuesta que PROD).
+const getSummaryOfDashboardRepository = async ({ idAssignedRecoveryAgent } = {}) => {
 
-    const loansInfo = await getLoansInfo()
-    const amountsInfo = await getAmountsInfo()
-    const ganancyInfo = await getGanancyInfo()
-    const renovar = await getRenovar()
-    const injection = await currentInjection()
-    const cesaron = await countCesaron()
+    const loansInfo = await getLoansInfo({ idAssignedRecoveryAgent })
+    const amountsInfo = await getAmountsInfo({ idAssignedRecoveryAgent })
+    const ganancyInfo = await getGanancyInfo({ idAssignedRecoveryAgent })
+    const renovar = await getRenovar({ idAssignedRecoveryAgent })
+    const injection = await currentInjection({ idAssignedRecoveryAgent })
+    const cesaron = await countCesaron({ idAssignedRecoveryAgent })
 
     return {
         'amounts': amountsInfo,
@@ -27,13 +30,61 @@ const getSummaryOfDashboardRepository = async () => {
     }
 }
 
-const getLoansInfo = async () => {
-    const pendings = await Loan.count({ where: { idStateLoan: idLoanStates.PENDING } })
+// Loan -> Customer del agente. Con where en el include Sequelize ya hace INNER JOIN.
+const loanIncludesOfAgent = (idAssignedRecoveryAgent) => {
+    if (!idAssignedRecoveryAgent) return {}
+    return {
+        include: [
+            { model: models.Customer, attributes: [], where: { idAssignedRecoveryAgent } },
+        ],
+    }
+}
+
+// Quota -> Loan -> Customer del agente. required en Loan evita el LEFT JOIN externo
+// que sumaria cuotas de otros agentes (igual que en quotasOfDate y summary-of-calendar).
+const quotaIncludesOfAgent = (idAssignedRecoveryAgent) => {
+    if (!idAssignedRecoveryAgent) return {}
+    return {
+        include: [
+            {
+                model: models.Loan,
+                attributes: [],
+                required: true,
+                include: [
+                    { model: models.Customer, attributes: [], where: { idAssignedRecoveryAgent } },
+                ],
+            },
+        ],
+    }
+}
+
+// Renewal no registra sus asociaciones en utils/db/index.js, por eso se filtra
+// con una subconsulta sobre customers en vez de un include.
+// El id ya viene validado como entero positivo y ademas se escapa.
+const renewalWhereOfAgent = (idAssignedRecoveryAgent) => {
+    if (!idAssignedRecoveryAgent) return {}
+    return {
+        idCustomer: {
+            [Op.in]: Sequelize.literal(`(
+          SELECT c."id"
+          FROM "customers" AS c
+          WHERE c."id_assigned_recovery_agent" = ${sequelize.escape(idAssignedRecoveryAgent)}
+          AND c."deleted_at" IS NULL
+        )`),
+        },
+    }
+}
+
+const getLoansInfo = async ({ idAssignedRecoveryAgent }) => {
+    const pendings = await Loan.count({
+        where: { idStateLoan: idLoanStates.PENDING },
+        ...loanIncludesOfAgent(idAssignedRecoveryAgent),
+    })
 
     return (pendings).toString()
 }
 
-const getRenovar = async () => {
+const getRenovar = async ({ idAssignedRecoveryAgent }) => {
     const pendings = await Loan.findAll(
         {
             attributes: {
@@ -49,7 +100,8 @@ const getRenovar = async () => {
                     ]
                 ]
             },
-            where: { idStateLoan: idLoanStates.PENDING }
+            where: { idStateLoan: idLoanStates.PENDING },
+            ...loanIncludesOfAgent(idAssignedRecoveryAgent),
         }
     )
 
@@ -63,12 +115,15 @@ const getRenovar = async () => {
     return (count).toString()
 }
 
-const getAmountsInfo = async () => {
+// Las columnas van con el alias "Quota" porque loans tambien tiene amount y ganancy:
+// con el JOIN del filtro serian ambiguas. Sin filtro el resultado es el mismo.
+const getAmountsInfo = async ({ idAssignedRecoveryAgent }) => {
     const { amountPending } = (await Quota.findAll({
         attributes: [
-            [fn('SUM', sequelize.literal('COALESCE(amount, 0) - COALESCE(ganancy, 0)')), 'amountPending'],
+            [fn('SUM', sequelize.literal('COALESCE("Quota"."amount", 0) - COALESCE("Quota"."ganancy", 0)')), 'amountPending'],
         ],
         where: { idStateQuota: 1 },
+        ...quotaIncludesOfAgent(idAssignedRecoveryAgent),
         raw: true,
     }))[0]
 
@@ -76,12 +131,13 @@ const getAmountsInfo = async () => {
 
 }
 
-const getGanancyInfo = async () => {
+const getGanancyInfo = async ({ idAssignedRecoveryAgent }) => {
     const { ganacyPending } = (await Quota.findAll({
         attributes: [
-            [fn('SUM', col('ganancy')), 'ganacyPending'],
+            [fn('SUM', col('Quota.ganancy')), 'ganacyPending'],
         ],
         where: { idStateQuota: 1 },
+        ...quotaIncludesOfAgent(idAssignedRecoveryAgent),
         raw: true,
     }))[0]
 
@@ -89,7 +145,7 @@ const getGanancyInfo = async () => {
 
 }
 
-const currentInjection = async () => {
+const currentInjection = async ({ idAssignedRecoveryAgent }) => {
     const data = await Renewal.findAll({
         attributes: [
             [fn('SUM', col('variation_in_amount')), 'inversion'],
@@ -104,7 +160,8 @@ const currentInjection = async () => {
         where: {
             date: {
                 [Op.between]: [initialDayOfMonth(), finalDayOfMonth()],
-            }
+            },
+            ...renewalWhereOfAgent(idAssignedRecoveryAgent),
         }
     })
 
@@ -114,7 +171,12 @@ const currentInjection = async () => {
     return inversion
 }
 
-const countCesaron = async () => {
+const countCesaron = async ({ idAssignedRecoveryAgent }) => {
+    const where = { '$Loans.id$': null }
+    if (idAssignedRecoveryAgent) {
+        where.idAssignedRecoveryAgent = idAssignedRecoveryAgent
+    }
+
     return await Customer.count({
         include: [
             {
@@ -126,9 +188,7 @@ const countCesaron = async () => {
                 required: false
             }
         ],
-        where: {
-            '$Loans.id$': null
-        },
+        where,
         order: [
             [col("id"), "DESC"]
         ]
