@@ -53,7 +53,14 @@ const addDaysToDateOnly = (dateOnly, days) => {
 const diffInDays = (fromDateOnly, toDateOnly) =>
     Math.round((toUtcDate(toDateOnly) - toUtcDate(fromDateOnly)) / 86400000)
 
+const isCreatedSinceNotificationStart = (createdAt, startDate) => {
+    if (!createdAt) return false
+    const created = new Date(createdAt)
+    return !Number.isNaN(created.getTime()) && created >= new Date(startDate)
+}
+
 module.exports = {
+    isCreatedSinceNotificationStart,
     renderTemplate,
     formatAmount,
     formatDate,

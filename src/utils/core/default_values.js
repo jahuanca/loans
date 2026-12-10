@@ -213,11 +213,15 @@ const notificationChannels = Object.freeze({
 
 const NOTIFICATION_OVERDUE_MAX_DAYS = 30
 
+// Fecha de corte: solo se notifican cuotas creadas desde el inicio del 02/12/2026 (hora de Lima, UTC-5).
+const NOTIFICATION_START_DATE = '2026-12-02T00:00:00-05:00'
+
 module.exports = {
     notificationTypeCodes,
     idNotificationStates,
     notificationChannels,
     NOTIFICATION_OVERDUE_MAX_DAYS,
+    NOTIFICATION_START_DATE,
     customerAddressTypes,
     paymentProviderCategories,
     defaultActions,

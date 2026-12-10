@@ -85,7 +85,7 @@ describe('Create event notification use case', () => {
             id: 9, code: 'QUOTA_PAID', templateWhatsapp: 'Gracias {name}, S/{amount} del {date}', templateSms: 'Pago {amount} {date}',
         })
         getQuotaForNotificationRepository.mockResolvedValue({
-            id: 5, amount: 300, dateToPay: '2026-12-05',
+            id: 5, amount: 300, dateToPay: '2026-12-05', createdAt: '2026-12-02T05:00:00Z',
             Loan: { id: 3, idCustomer: 11, Customer: { name: 'Ana', phone: '987654321' } },
         })
 
@@ -142,6 +142,17 @@ describe('Create event notification use case', () => {
         getQuotaForNotificationRepository.mockResolvedValue(null)
 
         await expect(execute({ code: 'QUOTA_PAID', idQuota: 99 })).resolves.toBeNull()
+        expect(createNotificationRepository).not.toHaveBeenCalled()
+    })
+
+    test('QUOTA_PAID de una cuota creada antes del 02/12 (hora Lima) no crea aviso', async () => {
+        getNotificationTypeByCodeRepository.mockResolvedValue({ id: 9, code: 'QUOTA_PAID', templateWhatsapp: 'x', templateSms: 'y' })
+        getQuotaForNotificationRepository.mockResolvedValue({
+            id: 5, amount: 300, dateToPay: '2026-12-05', createdAt: '2026-12-02T04:59:59Z',
+            Loan: { id: 3, idCustomer: 11, Customer: { name: 'Ana', phone: '987654321' } },
+        })
+
+        await expect(execute({ code: 'QUOTA_PAID', idQuota: 5 })).resolves.toBeNull()
         expect(createNotificationRepository).not.toHaveBeenCalled()
     })
 })

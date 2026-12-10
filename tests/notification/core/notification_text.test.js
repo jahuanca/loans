@@ -41,3 +41,12 @@ test('addDaysToDateOnly y diffInDays', () => {
     expect(t.addDaysToDateOnly('2026-12-31', 1)).toBe('2027-01-01')
     expect(t.diffInDays('2026-11-01', '2026-12-01')).toBe(30)
 })
+
+test('isCreatedSinceNotificationStart compara contra el inicio del corte en Lima', () => {
+    const start = '2026-12-02T00:00:00-05:00'
+    expect(t.isCreatedSinceNotificationStart('2026-12-02T05:00:00Z', start)).toBe(true)
+    expect(t.isCreatedSinceNotificationStart(new Date('2026-12-10T12:00:00Z'), start)).toBe(true)
+    expect(t.isCreatedSinceNotificationStart('2026-12-02T04:59:59Z', start)).toBe(false)
+    expect(t.isCreatedSinceNotificationStart(null, start)).toBe(false)
+    expect(t.isCreatedSinceNotificationStart('no-es-fecha', start)).toBe(false)
+})

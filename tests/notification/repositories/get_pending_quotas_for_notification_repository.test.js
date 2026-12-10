@@ -9,12 +9,13 @@ const getPendingQuotasForNotificationRepository = require('../../../src/notifica
 
 describe('getPendingQuotasForNotificationRepository', () => {
     afterEach(() => jest.clearAllMocks())
-    test('filtra pendientes en rango y prestamos pendientes', async () => {
+    test('filtra pendientes en rango, creadas desde el 02/12 (Lima) y prestamos pendientes', async () => {
         Quota.findAll.mockResolvedValue([])
         await getPendingQuotasForNotificationRepository({ fromDate: '2026-11-01', toDate: '2026-12-02' })
         const arg = Quota.findAll.mock.calls[0][0]
         expect(arg.where.idStateQuota).toBe(1)
         expect(arg.where.dateToPay).toEqual({ [Op.between]: ['2026-11-01', '2026-12-02'] })
+        expect(arg.where.createdAt).toEqual({ [Op.gte]: new Date('2026-12-02T05:00:00Z') })
         expect(arg.include[0].model).toBe(Loan)
         expect(arg.include[0].where).toEqual({ idStateLoan: 1 })
         expect(arg.include[0].required).toBe(true)
