@@ -1,6 +1,6 @@
 # Notificaciones solo desde el 02/12/2026
 
-**Estado:** implementado, pendiente de revisión de Jose (sin commit).
+**Estado:** implementado; PR abierto (LL-34).
 
 ## Objetivo
 Generar notificaciones solo para cuotas/préstamos creados desde el 02/12/2026 en adelante; lo anterior no se notifica.
