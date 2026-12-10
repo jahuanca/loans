@@ -85,7 +85,7 @@ describe('mensajes renderizados con las plantillas reales', () => {
 
     test('QUOTA_PAID', async () => {
         repositories.getQuotaForNotificationRepository.mockResolvedValue({
-            id: 5, amount: 100, dateToPay: '2026-12-10', Loan: { idCustomer: 11, Customer: { name: 'Ana', phone: '987654321' } },
+            id: 5, amount: 100, dateToPay: '2026-12-10', createdAt: '2026-12-05T15:00:00Z', Loan: { idCustomer: 11, Customer: { name: 'Ana', phone: '987654321' } },
         })
         await createEvent({ code: 'QUOTA_PAID', idQuota: 5 })
         expectFullyRendered(repositories.createNotificationRepository.mock.calls[0][0])

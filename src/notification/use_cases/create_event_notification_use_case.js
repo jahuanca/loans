@@ -4,7 +4,7 @@ const {
     getQuotaForNotificationRepository,
     createNotificationRepository,
 } = require('../repositories')
-const { notificationTypeCodes } = require('../../utils/core/default_values')
+const { notificationTypeCodes, NOTIFICATION_START_DATE } = require('../../utils/core/default_values')
 const { logger } = require('../../utils/core/winston')
 const {
     renderTemplate,
@@ -13,6 +13,7 @@ const {
     buildSchedule,
     buildDuration,
     todayInLima,
+    isCreatedSinceNotificationStart,
 } = require('../core/notification_text')
 
 const buildLoanValues = (loan) => {
@@ -50,6 +51,10 @@ const createEventNotificationUseCaseExecute = async ({ code, idLoan, idQuota }) 
         if (code === notificationTypeCodes.QUOTA_PAID) {
             const quota = await getQuotaForNotificationRepository({ idQuota })
             if (!quota || !quota.Loan || !quota.Loan.Customer) return null
+            if (!isCreatedSinceNotificationStart(quota.createdAt, NOTIFICATION_START_DATE)) {
+                logger.info(`Notificacion ${code}: cuota ${idQuota} creada antes del corte ${NOTIFICATION_START_DATE}, se omite`)
+                return null
+            }
             customer = quota.Loan.Customer
             idCustomer = quota.Loan.idCustomer
             savedQuota = idQuota
