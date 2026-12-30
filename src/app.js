@@ -12,11 +12,14 @@ const setModuleAuth = require('./auth')
 const setModuleVideo = require('./video')
 const setModuleChat = require('./chat')
 const setModuleError = require('./utils/error')
+const healthRoutes = require('./utils/routes/health_routes')
 const { checkTokenController } = require('./utils/controllers/app/app_controller')
 
 const app = express()
 
 startConnection()
+// Antes de los middlewares: no pide token ni llena los logs con cada revision.
+app.use(healthRoutes)
 setMiddleware(app)
 setModuleChat(app)
 setModuleAuth(app)

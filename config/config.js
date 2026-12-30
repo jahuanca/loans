@@ -1,4 +1,5 @@
 // Configuracion para sequelize-cli. Lee las mismas variables que src/utils/db/connection.js
+const { getSslOptions } = require('../src/utils/db/ssl_options')
 const {
     hostDatabase,
     databaseName,
@@ -14,6 +15,7 @@ const base = {
     password: passwordDatabase,
     dialect: dialectDatabase,
     logging: false,
+    ...getSslOptions(),
 }
 
 module.exports = {

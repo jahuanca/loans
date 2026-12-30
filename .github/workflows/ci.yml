@@ -25,11 +25,9 @@ jobs:
         with:
           node-version: 22
           cache: npm
-          # No hay package-lock.json versionado, así que la llave del caché sale de package.json.
-          cache-dependency-path: package.json
 
       - name: Instalar dependencias
-        run: npm install --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
 
       # Lint: solo corre si algún día se agrega un script "lint" en package.json.
       - name: Lint (si existe)

@@ -4,23 +4,31 @@ const winston = require('winston');
 require('winston-daily-rotate-file');
 const crypto = require('crypto');
 
-const transportError = new winston.transports.DailyRotateFile({
-    filename: "logs/access/app-%DATE%.log",
-    level: 'error',
-    datePattern: "YYYY-MM-DD",
-    zippedArchive: true,
-    maxSize: "20m",
-    maxFiles: "30d",
-})
+const isProduction = process.env.NODE_ENV === 'production'
 
-const transportInfo = new winston.transports.DailyRotateFile({
-    filename: "logs/app/app-%DATE%.log",
-    level: 'info',
-    datePattern: "YYYY-MM-DD",
-    zippedArchive: true,
-    maxSize: "20m",
-    maxFiles: "30d",
-})
+// En un contenedor el disco se pierde: los logs van a la consola y Docker los recoge.
+const buildTransports = () => {
+    if (isProduction) return [new winston.transports.Console()]
+
+    return [
+        new winston.transports.DailyRotateFile({
+            filename: "logs/access/app-%DATE%.log",
+            level: 'error',
+            datePattern: "YYYY-MM-DD",
+            zippedArchive: true,
+            maxSize: "20m",
+            maxFiles: "30d",
+        }),
+        new winston.transports.DailyRotateFile({
+            filename: "logs/app/app-%DATE%.log",
+            level: 'info',
+            datePattern: "YYYY-MM-DD",
+            zippedArchive: true,
+            maxSize: "20m",
+            maxFiles: "30d",
+        }),
+    ]
+}
 
 const logger = winston.createLogger({
     level: 'info',
@@ -31,11 +39,7 @@ const logger = winston.createLogger({
         winston.format.errors({ stack: true }),
         winston.format.json(),
     ),
-    transports: [
-        transportError,
-        transportInfo,
-    ],
-
+    transports: buildTransports(),
 })
 
 process.on("uncaughtException", (err) => {
